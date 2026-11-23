@@ -3601,7 +3601,7 @@
       "checksum": "9d61fe943acc1034e10d18ea9447d402"
     },
     "app.R": {
-      "checksum": "4e4e247f97a3e614b76dc5b22cbd2dd8"
+      "checksum": "f32f69be929857be4a6a5689aa0e4202"
     },
     "data/base_scenario.rds": {
       "checksum": "55195d60444f5c5897b257a2d37ff8e8"
@@ -3631,13 +3631,13 @@
       "checksum": "79c67d20475772ef93a8b55404ed32fd"
     },
     "mod_composer.R": {
-      "checksum": "8656456af8923138d2725c440cfa6a1f"
+      "checksum": "0ea2cb06d6951b4b8baa5b33b4492e24"
     },
     "mod_esquema.R": {
-      "checksum": "f2c6074afe789e2c8ae51c09de0ceed1"
+      "checksum": "f97b8d39ec8418a1271104a0aed88ad1"
     },
     "mod_resultados.R": {
-      "checksum": "ed5bdfb002f9540eaa6f0eaf8ff801fa"
+      "checksum": "bb31ba96f072d90c2a9d236efd631bc7"
     },
     "mod_sesion.R": {
       "checksum": "98548859a44d6b8a4514f001de4cd69a"
@@ -3649,7 +3649,7 @@
       "checksum": "2d7da97bc6cca37eada270c3f03ad718"
     },
     "R/adapter_compose.R": {
-      "checksum": "6841be32804eff08df53b4007fd96a3a"
+      "checksum": "1eb6569c7291048d86494a25bd169568"
     },
     "R/adapter_engine.R": {
       "checksum": "08a6c635cbe3eb9414621a8ac5693ca1"
@@ -3676,7 +3676,7 @@
       "checksum": "d6958f1f075b3db8049ec1acd0e698ef"
     },
     "R/instructivo.R": {
-      "checksum": "c835511153e6d693b4f98874e6d0bc5f"
+      "checksum": "42e14d0edacad0b3e805d41eadce0a9a"
     },
     "R/locale.R": {
       "checksum": "76113348d084cb32853736b0db1bac1f"
@@ -3691,7 +3691,7 @@
       "checksum": "f2f5825b7441d20c52808b3a459b7987"
     },
     "R/results_views.R": {
-      "checksum": "d66b3102537045c1030c4ab6590eb350"
+      "checksum": "68e2d1d5553a67bde81b91d9baea87e8"
     },
     "R/scenario_store.R": {
       "checksum": "c4f3411b2914be2e8ff1d499ed632f65"
@@ -3739,7 +3739,7 @@
       "checksum": "9cf7196de536ef79b50276c0a43d6a0f"
     },
     "www/img/tarifas.png": {
-      "checksum": "c2221a16102b424a2b8ad07f560b7134"
+      "checksum": "1850c0da941f423140501b2ade316b41"
     }
   },
   "users": null
