@@ -15,13 +15,13 @@ instructivo_ui <- function() {
           "Cada esquema tarifario o compensación que usted guarda con un nombre es un ",
           "<strong>componente</strong>; un escenario toma un esquema y una compensación."))),
       tags$img(src = "img/pantallas.png", class = "img-fluid mx-auto d-block", style = "max-height:220px;",
-               alt = paste("Cuatro pantallas en secuencia: Esquemas tarifarios y Compensaciones definen",
+               alt = paste("Cuatro pantallas en secuencia: Esquemas tarifarios y Compensación definen",
                            "componentes; Escenarios los combina; Simular muestra los resultados.")),
       tags$ul(class = "list-unstyled mt-3",
         tags$li(tags$strong("1 · Esquemas tarifarios: "),
                 "límites de consumo por tramo y tarifas plena y objetivo por distribuidora (EEGSA, DEOCSA, ",
                 "DEORSA). Parta de la tarifa vigente, cambie los valores y guarde el esquema con un nombre."),
-        tags$li(tags$strong("2 · Compensaciones: "),
+        tags$li(tags$strong("2 · Compensación: "),
                 "a quién se compensa (hogares hasta cierto decil, beneficiarios del bono social u hogares ",
                 "de bajo consumo) y con qué monto. Es opcional."),
         tags$li(tags$strong("3 · Escenarios: "),
@@ -94,6 +94,7 @@ instructivo_ui <- function() {
     card(
       class = "mt-3",
       card_header("Cómo ajustar el subsidio"),
+      esq_guia_rapida(),
       tags$ul(class = "small mb-0", esq_ayuda_ajuste())
     ),
     div(class = "d-flex justify-content-end pt-3 mt-2 border-top",

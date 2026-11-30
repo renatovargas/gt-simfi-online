@@ -39,7 +39,7 @@ ui <- page_navbar(
   nav_panel("Instructivo", icon = icon("book-open"), instructivo_ui()),
   nav_panel("1 · Esquemas tarifarios", icon = icon("bolt"),
             div(class = "container-fluid py-2", mod_esquema_ui("esq"))),
-  nav_panel("2 · Compensaciones", icon = icon("hand-holding-dollar"),
+  nav_panel("2 · Compensación", icon = icon("hand-holding-dollar"),
             div(class = "container-fluid py-2", mod_compensacion_ui("comp"))),
   nav_panel("3 · Escenarios", icon = icon("layer-group"),
             div(class = "container-fluid py-2", mod_composer_ui("composer"), mod_sesion_ui("sesion"))),
