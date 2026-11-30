@@ -16,6 +16,39 @@ esq_fmt_dif <- function(tope, objetivo) {
   sub("\\.?0+$", "", sprintf("%.6f", tope - objetivo))
 }
 
+#' Guía rápida «Qué mover para...» (pantalla de esquemas e Instructivo): una tarjeta
+#' por objetivo con las acciones que lo logran.
+esq_guia_rapida <- function() {
+  tarjeta <- function(titulo, icono, color, acciones, nota = NULL) {
+    div(class = paste0("guia-ajuste border-start border-4 border-", color, " rounded-2 bg-body-tertiary p-2 h-100"),
+      div(class = paste0("fw-semibold mb-1 text-", color, "-emphasis"), icon(icono), " ", titulo),
+      tags$ul(class = "list-unstyled small mb-0",
+        lapply(acciones, \(a) tags$li(class = "d-flex gap-2 align-items-baseline",
+                                      tags$span(class = "text-muted", icon(a[[1]], class = "fa-fw")), a[[2]]))),
+      if (!is.null(nota)) div(class = "text-muted small fst-italic mt-1", nota))
+  }
+  o <- \(...) tags$span(...)
+  layout_columns(
+    col_widths = breakpoints(sm = 12, md = 6, xl = 3), class = "mb-3",
+    tarjeta("Aumentar el subsidio", "arrow-trend-up", "success", list(
+      list("arrow-down", o("Bajar la ", tags$strong("tarifa objetivo"))),
+      list("arrow-up",   o("Subir la ", tags$strong("tarifa tope"), " (hasta la plena)")),
+      list("plus",       o("O ambas"))),
+      nota = "La tope solo actúa si la tarifa plena la supera."),
+    tarjeta("Reducir el subsidio", "arrow-trend-down", "warning", list(
+      list("arrow-up",   o("Subir la ", tags$strong("tarifa objetivo"))),
+      list("arrow-down", o("Bajar la ", tags$strong("tarifa tope"))),
+      list("plus",       o("O ambas")))),
+    tarjeta("Quitar el subsidio a un tramo", "ban", "danger", list(
+      list("eraser", o("Dejar ", tags$strong("vacía"), " la tarifa objetivo")),
+      list("equals", o("O igualar la ", tags$strong("objetivo"), " a la ", tags$strong("plena")))),
+      nota = "Una objetivo de 0 no quita el subsidio: da el máximo."),
+    tarjeta("Cambiar quién lo recibe", "users", "primary", list(
+      list("arrows-left-right", o("Mover los ", tags$strong("límites de consumo"), " de los tramos")),
+      list("layer-group",       o("Agregar o quitar tramos"))),
+      nota = "Los límites son comunes a las tres distribuidoras."))
+}
+
 #' Viñetas «Cómo ajustar el subsidio» (pantalla de esquemas e Instructivo).
 esq_ayuda_ajuste <- function() {
   list(
@@ -75,8 +108,13 @@ esq_panel_dist <- function(ns, emp, nombre) {
           tags$th("Cargo fijo (Q/mes)"))),
         tags$tbody(filas))),
     layout_columns(
-      col_widths = c(3, 9),
+      col_widths = c(3, 3, 6),
       numericInput(ns(cam$tope), "Tarifa tope (Q/kWh)", NA, min = 0, step = 0.0001),
+      div(class = "pt-4",
+          actionButton(ns(paste0("restablecer_", cam$tope)), tagList(icon("rotate-left"), " Restablecer tope vigente"),
+                       class = "btn-outline-secondary btn-sm",
+                       title = "Vuelve a poner la tarifa tope de la tarifa vigente, sin tocar el resto del esquema"),
+          div(class = "text-muted small mt-1", textOutput(ns(paste0("vigente_", cam$tope)), inline = TRUE))),
       p(class = "text-muted small pt-4 mb-0",
         "Límite hasta el que el INDE cubre el precio en todos los tramos de esta distribuidora. ",
         "Si la baja, el aporte social cae y el hogar paga más."))
@@ -97,6 +135,7 @@ mod_esquema_ui <- function(id) {
       "Defina los tramos de consumo y las tarifas por distribuidora. Cargue la tarifa vigente o un esquema ",
       "guardado y modifique los valores. «Actualizar» guarda los cambios en el esquema cargado; ",
       "«Guardar como nuevo» crea otro esquema con el nombre que escriba."),
+    esq_guia_rapida(),
     accordion(
       id = ns("ayuda"), open = TRUE, class = "mb-3",
       accordion_panel("Cómo ajustar el subsidio", icon = icon("lightbulb"),
@@ -136,6 +175,15 @@ mod_esquema_server <- function(id, estado, plantilla) {
     for (k in seq_len(SUB_N_TRAMOS)) for (e in emps) local({
       k <- k; e <- e; cam <- sub_campos_dist(e)
       output[[esq_id_dif(k, e)]] <- renderText(esq_fmt_dif(num(cam$tope), num(cam$objetivo[k])))
+    })
+
+    # Restablecer la tarifa tope vigente de una distribuidora (sin tocar lo demás)
+    for (e in emps) local({
+      tope <- sub_campos_dist(e)$tope
+      output[[paste0("vigente_", tope)]] <- renderText(sprintf("Vigente: Q%s/kWh", format(base[[tope]], nsmall = 4)))
+      observeEvent(input[[paste0("restablecer_", tope)]], {
+        updateNumericInput(session, tope, value = base[[tope]])
+      })
     })
 
     # Un cambio de límite en la pestaña visible se copia a las otras dos. Solo se

@@ -15,7 +15,7 @@ guardar <- function(p, archivo, ancho, alto) {
 
 pantallas <- data.frame(
   n = 1:4,
-  nombre = c("Esquemas\ntarifarios", "Compensaciones", "Escenarios", "Simular"),
+  nombre = c("Esquemas\ntarifarios", "Compensación", "Escenarios", "Simular"),
   tipo = factor(c("Define componentes", "Define componentes", "Compone escenarios", "Resultados"),
                 levels = c("Define componentes", "Compone escenarios", "Resultados"))
 )
@@ -43,7 +43,7 @@ comp <- data.frame(
 comp$k <- ave(comp$pantalla, comp$pantalla, FUN = seq_along)
 comp$y <- 4 - comp$k
 
-titulos <- data.frame(pantalla = 1:2, texto = c("1 · Esquemas tarifarios", "2 · Compensaciones"))
+titulos <- data.frame(pantalla = 1:2, texto = c("1 · Esquemas tarifarios", "2 · Compensación"))
 
 esc <- data.frame(escenario = rep(c("Escenario A", "Escenario B"), each = 2),
                   pantalla = rep(1:2, 2), k = c(2, 1, 3, 2))

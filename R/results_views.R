@@ -14,12 +14,12 @@ MEDIDAS_MONTO <- c(
   "Cambio en subsidio"                              = "d_sub",
   "Compensación"                                    = "comp",
   "Subsidio del escenario"                          = "sub_esc",
-  "Subsidio base"                                   = "sub_base",
+  "Subsidio base (tarifa vigente, igual en todos)"  = "sub_base",
   "Subsidio + compensación"                         = "sub_comp"
 )
 MEDIDAS_COBERTURA <- c(
   "Recibe subsidio en el escenario" = "rec_esc",
-  "Recibe subsidio en la base"      = "rec_base",
+  "Recibe subsidio en la base (igual en todos)" = "rec_base",
   "Pierde subsidio"                 = "pierde",
   "Gana subsidio"                   = "gana",
   "Recibe compensación"             = "rec_comp"
@@ -108,8 +108,21 @@ nota_aporte_inde <- function(res) {
           n(inde, 2), n(sim), n(ratio))
 }
 
+# Medidas de la situación base: no dependen del escenario, se muestran una sola vez.
+CLAVES_BASE_GRUPO <- c("sub_base", "rec_base")
+
+#' Deja una sola copia (serie "Base") de las medidas que no cambian con el escenario.
+grupos_base_una_vez <- function(res, d) {
+  b <- d$clave %in% CLAVES_BASE_GRUPO
+  d <- d[!b | d$escenario == res$nombres[1], ]
+  b <- d$clave %in% CLAVES_BASE_GRUPO
+  d$escenario[b] <- SERIE_BASE
+  rbind(d[b, ], d[!b, ])
+}
+
 tabla_grupo <- function(res, grupo, vista) {
   d <- res$grupos[res$grupos$grupo == grupo & res$grupos$vista == vista, ]
+  d <- grupos_base_una_vez(res, d)
   d$col_nombre <- paste0(etiqueta_corta(res, d$escenario), ": ", d$medida)
   ancho(d, "categoria", "col_nombre", nombre_fila = res$grupos_meta[[grupo]]$titulo)
 }
@@ -278,6 +291,7 @@ grafico_costo_pib <- function(res) {
 grafico_grupo <- function(res, grupo, vista, clave, con_total = FALSE) {
   d <- res$grupos[res$grupos$grupo == grupo & res$grupos$vista == vista & res$grupos$clave == clave, ]
   if (!con_total) d <- d[d$categoria != "Total", ]
+  d <- grupos_base_una_vez(res, d)
   d$x <- d$categoria
   d$color <- etiqueta_corta(res, d$escenario)
   d$texto <- paste0(detalle_esc(res, d$escenario), "<br><b>", d$categoria, "</b><br>",
@@ -315,4 +329,40 @@ grafico_estratos <- function(res) {
       hoverlabel = list(align = "left"),
       font = list(family = "system-ui, sans-serif", size = 12)) |>
     config_plotly("estratos")
+}
+
+# --- Notas de lectura ---------------------------------------------------------------
+
+#' Recuadro «Orden de magnitud»: cuánto pesa el subsidio en el ingreso de los hogares
+#' y por qué una compensación focalizada mueve poco la pobreza general. Las cifras
+#' del subsidio salen de la base de `res`; las de gasto eléctrico y distancia a la
+#' línea de pobreza son de la ENCOVI 2023 (base), calculadas fuera de la app.
+nota_magnitudes <- function(res) {
+  esc1 <- res$nombres[1]
+  g <- res$grupos[res$grupos$grupo == "dec" & res$grupos$vista == "inc" &
+                    res$grupos$clave == "sub_base" & res$grupos$escenario == esc1, ]
+  inc <- \(cat) g$valor[g$categoria == cat][1]
+  f <- res$fiscal[res$fiscal$escenario == esc1, ]
+  fv <- \(k) f$valor[f$clave == k][1]
+  n <- \(x, d = 1) format(round(x, d), big.mark = ",", nsmall = d, trim = TRUE)
+  div(class = "alert alert-info small mb-0",
+    tags$strong(icon("scale-balanced"), " Orden de magnitud de los resultados"),
+    tags$ul(class = "mb-0 mt-1",
+      tags$li("El subsidio eléctrico vigente es pequeño frente al ingreso de los hogares: cuesta ",
+              n(fv("costo_base")), " millones de Q al año, unos Q", n(fv("sub_prom_base")),
+              " al mes por hogar beneficiario, y equivale al ", n(inc("Total"), 2), " % del ingreso disponible (",
+              n(inc("Decil 1"), 2), " % en el decil 1 y ", n(inc("Decil 10"), 2), " % en el decil 10). ",
+              "El gasto total en electricidad va del 1.4 % (decil 10) al 6.6 % (decil 1) del ingreso. Por eso una ",
+              "reforma tarifaria mueve la pobreza y el Gini en décimas o centésimas de punto: aun quitar todo el ",
+              "subsidio sube la pobreza general solo unas 0.3 p.p."),
+      tags$li("Una compensación puede ser mucho más grande que el subsidio. Por ejemplo, Q500 al mes por hogar es ",
+              "más de diez veces el subsidio promedio; dada a los deciles 1 a 4 (1.35 millones de hogares) cuesta ",
+              "unos 7,000 millones de Q al año, cerca de siete veces el subsidio y del 0.75 % del PIB."),
+      tags$li("Aun así, una compensación que llega solo a los deciles más bajos mueve poco la pobreza general. En la base, ",
+              "el ingreso por persona de los deciles 1 a 4 es en promedio entre el 20 % (decil 1) y el 66 % (decil 4) ",
+              "de la línea de pobreza general, y Q500 al mes por hogar suman entre el 8 % y el 10 % de esa línea por persona. ",
+              "Casi nadie la cruza, pero bajan la pobreza extrema, la brecha de pobreza (FGT1) y el Gini: para evaluar ",
+              "compensaciones focalizadas conviene mirar esos indicadores, no solo la tasa de pobreza general."),
+      tags$li("Los montos están en quetzales de 2023: el monto mensual escrito en «Compensación» se lleva a precios ",
+              "de la ENCOVI 2023, por eso la compensación promedio del cuadro fiscal es algo menor que ese monto.")))
 }
