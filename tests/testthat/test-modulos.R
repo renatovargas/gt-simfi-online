@@ -147,3 +147,29 @@ test_that("la lista de escenarios muestra el detalle de la reforma con el ojo", 
     expect_null(abierto())
   })
 })
+
+test_that("«Restablecer» vuelve a los valores vigentes (todo o por distribuidora)", {
+  source(file.path(raiz, "mod_esquema.R"), encoding = "UTF-8")
+  estado <- reactiveValues(libs = libs, escenarios = list())
+  html <- as.character(mod_esquema_ui("esq"))
+  expect_true(grepl("restablecer_todo", html))
+  expect_true(all(vapply(names(SUB_DISTRIBUIDORAS), \(e) grepl(paste0("restablecer_", e), html), logical(1))))
+  base <- payload_sub_desde_fila(plantilla$sim_sub[plantilla$sim_sub$sim_sub == 0, ])
+  enviados <- list()
+  local_mocked_bindings(updateNumericInput = function(session, inputId, value = NULL, ...) {
+    enviados[[inputId]] <<- value
+  }, .package = "shiny")
+  testServer(mod_esquema_server, args = list(estado = estado, plantilla = plantilla), {
+    enviados <<- list()
+    session$setInputs(toeeg1 = 0, tteeg = 3, todeoc1 = 0)
+    session$setInputs(restablecer_eeg = 1)
+    expect_equal(enviados$toeeg1, base$toeeg1)
+    expect_equal(enviados$tteeg, base$tteeg)
+    expect_null(enviados$todeoc1)
+    expect_null(enviados[[esq_id_limite(2, "eeg")]])
+    enviados <<- list()
+    session$setInputs(restablecer_todo = 1)
+    expect_equal(enviados$todeoc1, base$todeoc1)
+    expect_equal(enviados[[esq_id_limite(2, "deor")]], base$block2)
+  })
+})

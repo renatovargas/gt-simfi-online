@@ -3631,13 +3631,13 @@
       "checksum": "79c67d20475772ef93a8b55404ed32fd"
     },
     "mod_composer.R": {
-      "checksum": "0ea2cb06d6951b4b8baa5b33b4492e24"
+      "checksum": "56e7ecde9f3ee7837d72d8740df86f97"
     },
     "mod_esquema.R": {
-      "checksum": "7e5ad861ca31d180372215e08394b345"
+      "checksum": "b457a822abe7125d6e5ba765f5634c41"
     },
     "mod_resultados.R": {
-      "checksum": "b9f86d9d5a2e1dd5bd03f3730ac6c498"
+      "checksum": "e0197360e7822bf489a30b19c217f0b0"
     },
     "mod_sesion.R": {
       "checksum": "98548859a44d6b8a4514f001de4cd69a"
@@ -3676,7 +3676,7 @@
       "checksum": "d6958f1f075b3db8049ec1acd0e698ef"
     },
     "R/instructivo.R": {
-      "checksum": "3ddcb2e37f20b9e4bd75d569b2eee4f0"
+      "checksum": "e8708da66935bb97bee1c866143e21eb"
     },
     "R/locale.R": {
       "checksum": "76113348d084cb32853736b0db1bac1f"

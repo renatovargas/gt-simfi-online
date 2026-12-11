@@ -74,7 +74,7 @@ instructivo_ui <- function() {
                            "aporte social del INDE, de la tarifa objetivo a la tarifa tope, que no paga el usuario;",
                            "y la diferencia entre la tarifa tope y la plena, que también paga el usuario.")),
       p(class = "small mt-2 mb-1", tags$strong("Lo que paga el usuario por kWh = tarifa objetivo + (tarifa plena \u2212 tarifa tope)."),
-        " La tarifa tope no se paga: se resta de la plena porque el tramo entre la objetivo y la tope lo cubre el INDE."),
+        " La tarifa tope no se paga: se resta de la plena porque el tramo entre la tarifa objetivo y la tope lo cubre el INDE."),
       p(class = "small text-muted mb-0",
         "Ejemplo con la tarifa vigente de EEGSA en el tramo de 0 a 60 kWh: el usuario paga Q0.50 (objetivo) + ",
         "Q0.32 (plena \u2212 tope) = Q0.82 por kWh, antes de otros cargos; el INDE aporta Q0.60 (tope \u2212 objetivo). ",
