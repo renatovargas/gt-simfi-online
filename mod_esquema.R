@@ -41,8 +41,8 @@ esq_guia_rapida <- function() {
       list("plus",       o("O ambas")))),
     tarjeta("Quitar el subsidio a un tramo", "ban", "danger", list(
       list("eraser", o("Dejar ", tags$strong("vacía"), " la tarifa objetivo")),
-      list("equals", o("O igualar la ", tags$strong("objetivo"), " a la ", tags$strong("plena")))),
-      nota = "Una objetivo de 0 no quita el subsidio: da el máximo."),
+      list("equals", o("O igualar la ", tags$strong("tarifa objetivo"), " a la ", tags$strong("plena")))),
+      nota = "Una tarifa objetivo de 0 no quita el subsidio: da el máximo."),
     tarjeta("Cambiar quién lo recibe", "users", "primary", list(
       list("arrows-left-right", o("Mover los ", tags$strong("límites de consumo"), " de los tramos")),
       list("layer-group",       o("Agregar o quitar tramos"))),
@@ -63,7 +63,7 @@ esq_ayuda_ajuste <- function() {
     tags$li(tags$strong("Papel de la tarifa tope: "),
             "es el límite hasta el que el INDE cubre el precio por encima de la tarifa objetivo. Cuando la ",
             "tarifa plena supera la tope, el aporte social es tope \u2212 objetivo y el hogar paga la tarifa objetivo ",
-            "más la diferencia entre la plena y la tope. Si se baja la tope (con la objetivo igual), el aporte social ",
+            "más la diferencia entre la plena y la tope. Si se baja la tope (con la tarifa objetivo igual), el aporte social ",
             "cae y el hogar paga más; si se sube (como máximo hasta la plena), el aporte crece y el hogar paga menos. ",
             "Si la tarifa plena es menor que la tope, la tope no cambia nada."),
     tags$li(tags$strong("Por distribuidora: "),
@@ -111,9 +111,10 @@ esq_panel_dist <- function(ns, emp, nombre) {
       col_widths = c(3, 3, 6),
       numericInput(ns(cam$tope), "Tarifa tope (Q/kWh)", NA, min = 0, step = 0.0001),
       div(class = "pt-4",
-          actionButton(ns(paste0("restablecer_", cam$tope)), tagList(icon("rotate-left"), " Restablecer tope vigente"),
+          actionButton(ns(paste0("restablecer_", emp)), tagList(icon("rotate-left"), " Restablecer ", nombre),
                        class = "btn-outline-secondary btn-sm",
-                       title = "Vuelve a poner la tarifa tope de la tarifa vigente, sin tocar el resto del esquema"),
+                       title = paste0("Vuelve a poner las tarifas vigentes de ", nombre,
+                                      " (plena, objetivo, tope y cargo fijo) sin tocar los límites de consumo")),
           div(class = "text-muted small mt-1", textOutput(ns(paste0("vigente_", cam$tope)), inline = TRUE))),
       p(class = "text-muted small pt-4 mb-0",
         "Límite hasta el que el INDE cubre el precio en todos los tramos de esta distribuidora. ",
@@ -142,6 +143,12 @@ mod_esquema_ui <- function(id) {
                       tags$ul(class = "small mb-0", esq_ayuda_ajuste()))),
     barra_biblioteca_ui(ns, "Tarifa vigente (situación actual)",
                         "p. ej. Tarifa social hasta 120 kWh", "Nombre del nuevo esquema"),
+    div(class = "d-flex justify-content-end align-items-center gap-2 mb-2",
+        tags$span(class = "text-muted small", "¿Quiere volver a empezar?"),
+        actionButton(ns("restablecer_todo"), tagList(icon("rotate-left"), " Restablecer tarifa vigente"),
+                     class = "btn-outline-secondary btn-sm",
+                     title = paste("Vuelve a poner todos los valores de la tarifa vigente (límites de consumo y",
+                                   "tarifas plena, objetivo, tope y cargo fijo de las tres distribuidoras)"))),
     do.call(navset_pill, c(
       list(id = ns("dist")),
       unname(Map(\(e, n) esq_panel_dist(ns, e, n), names(SUB_DISTRIBUIDORAS), SUB_DISTRIBUIDORAS))))
@@ -177,13 +184,24 @@ mod_esquema_server <- function(id, estado, plantilla) {
       output[[esq_id_dif(k, e)]] <- renderText(esq_fmt_dif(num(cam$tope), num(cam$objetivo[k])))
     })
 
-    # Restablecer la tarifa tope vigente de una distribuidora (sin tocar lo demás)
+    # Restablecer los valores vigentes: de una distribuidora (tarifas, sin tocar los
+    # límites, que son comunes) o de todo el esquema. No cambia el componente cargado.
+    poner_valor <- function(id, v) updateNumericInput(session, id, value = if (is.na(v)) "" else v)
+    restablecer_dist <- function(e) {
+      cam <- sub_campos_dist(e)
+      for (c in unlist(cam[c("plena", "objetivo", "cargo", "tope")], use.names = FALSE)) poner_valor(c, base[[c]])
+    }
     for (e in emps) local({
-      tope <- sub_campos_dist(e)$tope
-      output[[paste0("vigente_", tope)]] <- renderText(sprintf("Vigente: Q%s/kWh", format(base[[tope]], nsmall = 4)))
-      observeEvent(input[[paste0("restablecer_", tope)]], {
-        updateNumericInput(session, tope, value = base[[tope]])
+      e <- e; tope <- sub_campos_dist(e)$tope
+      output[[paste0("vigente_", tope)]] <- renderText(sprintf("Tope vigente: Q%s/kWh", format(base[[tope]], nsmall = 4)))
+      observeEvent(input[[paste0("restablecer_", e)]], {
+        restablecer_dist(e)
+        showNotification(sprintf("Se restablecieron las tarifas vigentes de %s.", SUB_DISTRIBUIDORAS[[e]]), type = "message")
       })
+    })
+    observeEvent(input$restablecer_todo, {
+      cargar_payload(base)
+      showNotification("Se restablecieron todos los valores de la tarifa vigente.", type = "message")
     })
 
     # Un cambio de límite en la pestaña visible se copia a las otras dos. Solo se

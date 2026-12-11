@@ -51,7 +51,7 @@ composer_detalle_ui <- function(e, libs, base) {
             tags$thead(tags$tr(lapply(names(ch), tags$th))),
             tags$tbody(lapply(seq_len(nrow(ch)), \(r) tags$tr(lapply(ch[r, ], \(v) tags$td(v))))))),
         p(class = "small text-muted mb-2",
-          "El aporte social por kWh es la tarifa plena (o la tope, si es menor) menos la objetivo; ",
+          "El aporte social por kWh es la tarifa plena (o la tope, si es menor) menos la tarifa objetivo; ",
           "lo que paga el hogar por kWh es la tarifa plena menos ese aporte."))
     }
   }
